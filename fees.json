@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "checked": "2026-12-06",
+  "note": "Every number here was read from the platform's own page on the date shown. If a platform does not publish a fee, it is listed under notPublished and left out of the maths.",
+  "gst": {
+    "rate": 0.18,
+    "asOf": "2026-12-06",
+    "source": {"label": "Zerodha support, US investing charges (states 18% IGST on brokerage for the GIFT City route)", "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/global-investing/articles/charges-for-us-investing"},
+    "note": "INDmoney and Tickertape say their charges are subject to GST but do not print the rate. 18% is the standard rate on this service."
+  },
+  "tcs": {
+    "rate": 0.20,
+    "threshold": 1000000,
+    "asOf": "2026-12-06",
+    "source": {"label": "INDmoney pricing page (TCS section)", "url": "https://www.indmoney.com/pricing?type=us-stocks"},
+    "source2": {"label": "Tickertape US pricing page", "url": "https://www.tickertape.in/us-stocks/pricing"},
+    "note": "20% on remittances above Rs 10 lakh in a financial year, for investing abroad. You can claim it back against your income tax."
+  },
+  "usRegulatory": {
+    "sec": {"label": "SEC fee", "ofSaleValue": 0.0000206, "side": "sell", "asOf": "2026-12-06", "source": {"label": "Paasa brokerage page, US exchange fees", "url": "https://paasa.com/brokerage"}},
+    "taf": {"label": "FINRA trading activity fee", "perShareSold": 0.000195, "max": 9.79, "holidayUntil": "2026-12-31", "side": "sell", "asOf": "2026-12-06", "source": {"label": "IBKR commissions page (fee holiday footnote, 1 Oct to 31 Dec 2026)", "url": "https://investors.interactivebrokers.com/en/pricing/commissions-stocks.php"}},
+    "cat": {"label": "FINRA CAT fee", "perShare": 0.000003, "asOf": "2026-12-06", "source": {"label": "Paasa brokerage page, US exchange fees", "url": "https://paasa.com/brokerage"}},
+    "clearing": {"label": "Clearing fee (NSCC/DTC)", "perShare": 0.00020, "asOf": "2026-12-06", "source": {"label": "Paasa brokerage page, US exchange fees", "url": "https://paasa.com/brokerage"}},
+    "passthrough": {"label": "NYSE and FINRA pass-through", "ofCommission": [0.000175, 0.000565], "asOf": "2026-12-06", "source": {"label": "Paasa brokerage page, US exchange fees", "url": "https://paasa.com/brokerage"}}
+  },
+  "platforms": [
+    {
+      "id": "paasa",
+      "name": "Paasa",
+      "short": "Paasa",
+      "kind": "Runs on an Interactive Brokers account",
+      "page": {"label": "Paasa brokerage page", "url": "https://paasa.com/brokerage"},
+      "plans": [
+        {
+          "id": "access",
+          "name": "Access plan",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "ticket": 0.15, "min": 0.50, "max": 50.00, "text": "0.10% of trade value + $0.15 per order, minimum $0.50, maximum $50. GST is included."},
+              "pennyBelow": 5.00,
+              "brokeragePenny": {"rule": "higherOf", "pct": 0.001, "perShare": 0.0035, "min": 0.50, "maxPctOfValue": 0.01, "text": "Price under $5: the higher of $0.0035 per share or 0.10% of trade value, minimum $0.50, maximum 1% of trade value."},
+              "extras": ["sec", "taf", "cat", "clearing"],
+              "notPublished": ["The pass-through fee is charged on IBKR's own commission, which Paasa does not publish for the Access plan, so it is left out. It is under one cent on a $10,000 trade."]
+            },
+            "UK": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "ticket": 0.15, "min": 1.85, "max": 50.00, "text": "USD-quoted London shares and ETFs: 0.10% of trade value + $0.15 per order, minimum $1.85, maximum $50. GST is included."},
+              "extras": [],
+              "notPublished": ["Exchange and regulatory fees for London trades vary by venue and are not printed as one number, so they are left out."]
+            }
+          },
+          "funding": {"asOf": "2026-12-06", "conversionPct": 0.0003, "conversionMin": 2.00, "text": "Currency conversion: 0.03% of the amount, minimum $2, no spread over the mid-market rate.", "source": {"label": "Paasa brokerage page, currency conversion", "url": "https://paasa.com/brokerage"}}
+        }
+      ]
+    },
+    {
+      "id": "ibkr",
+      "name": "Interactive Brokers",
+      "short": "IBKR",
+      "kind": "Direct IBKR Pro account. Same rates as the Paasa Apex plan, which adds an annual fee on your portfolio",
+      "page": {"label": "IBKR commissions page", "url": "https://investors.interactivebrokers.com/en/pricing/commissions-stocks.php"},
+      "plans": [
+        {
+          "id": "tiered",
+          "name": "Tiered",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "tieredShare", "tiers": [{"label": "Up to 300,000 shares a month", "perShare": 0.0035}, {"label": "300,001 to 3 million", "perShare": 0.0020}, {"label": "3 million to 20 million", "perShare": 0.0015}, {"label": "20 million to 100 million", "perShare": 0.0010}, {"label": "Above 100 million", "perShare": 0.0005}], "min": 0.35, "maxPctOfValue": 0.01, "text": "$0.0035 per share at the lowest volume tier (down to $0.0005), minimum $0.35, maximum 1% of trade value."},
+              "extras": ["sec", "taf", "cat", "clearing", "passthrough"],
+              "notPublished": ["Exchange fees depend on the venue where the order fills and are not printed as one number, so they are left out."]
+            },
+            "UK": {
+              "asOf": "2026-10-27",
+              "brokerage": {"rule": "tieredPct", "tiers": [{"label": "Up to 40 million GBP a month", "pct": 0.0005}, {"label": "40 to 80 million GBP", "pct": 0.0003}, {"label": "80 to 400 million GBP", "pct": 0.0002}, {"label": "Above 400 million GBP", "pct": 0.00015}], "min": 1.70, "max": 39.00, "text": "USD-denominated London trades: 0.05% of trade value at the lowest tier, minimum $1.70, maximum $39."},
+              "extras": [],
+              "notPublished": ["Exchange, clearing and regulatory fees for London trades vary by venue and are left out.", "The USD-denominated London table was read from a copy of the page dated 27 Oct 2026. The GBP table on the same page was re-read on 6 Dec 2026 and matched."]
+            }
+          }
+        },
+        {
+          "id": "fixed",
+          "name": "Fixed",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "perShare", "perShare": 0.005, "min": 1.00, "maxPctOfValue": 0.01, "text": "$0.005 per share, minimum $1, maximum 1% of trade value."},
+              "extras": ["sec", "taf", "cat"],
+              "notPublished": ["Exchange fees depend on the venue and are left out."]
+            },
+            "UK": {
+              "asOf": "2026-10-27",
+              "brokerage": {"rule": "pct", "pct": 0.0005, "min": 4.00, "text": "USD-denominated London trades with SmartRouting: 0.05% of trade value, minimum $4."},
+              "extras": [],
+              "notPublished": ["Exchange, clearing and regulatory fees for London trades vary by venue and are left out.", "Read from a copy of the page dated 27 Oct 2026."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "indmoney",
+      "name": "INDmoney",
+      "short": "INDmoney",
+      "kind": "GIFT City route",
+      "page": {"label": "INDmoney US stocks pricing", "url": "https://www.indmoney.com/pricing?type=us-stocks"},
+      "plans": [
+        {
+          "id": "a",
+          "name": "Plan A",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.0025, "max": 25.00, "text": "0.25% of trade value, no minimum, maximum $25, plus GST."},
+              "gstOnBrokerage": true,
+              "extras": ["sec_min", "taf_min", "ifsca"],
+              "ifsca": {"pct": 0.00005, "min": 0.01, "text": "0.005% of trade value, minimum $0.01, GST included."},
+              "notPublished": []
+            },
+            "UK": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.0025, "max": 25.00, "text": "The same plan covers UCITS trades: 0.25%, maximum $25, plus GST."},
+              "gstOnBrokerage": true,
+              "extras": [],
+              "notPublished": ["INDmoney does not print a separate list of fees for UCITS trades, so none are added."]
+            }
+          }
+        },
+        {
+          "id": "b",
+          "name": "Plan B",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "min": 0.60, "max": 10.00, "text": "0.10% of trade value, minimum $0.60, maximum $10, plus GST. SIP trades are free on this plan."},
+              "gstOnBrokerage": true,
+              "extras": ["sec_min", "taf_min", "ifsca"],
+              "ifsca": {"pct": 0.00005, "min": 0.01, "text": "0.005% of trade value, minimum $0.01, GST included."},
+              "notPublished": []
+            },
+            "UK": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "min": 0.60, "max": 10.00, "text": "The same plan covers UCITS trades: 0.10%, minimum $0.60, maximum $10, plus GST."},
+              "gstOnBrokerage": true,
+              "extras": [],
+              "notPublished": ["INDmoney does not print a separate list of fees for UCITS trades, so none are added."]
+            }
+          }
+        }
+      ],
+      "funding": {"asOf": "2026-12-06", "text": "Deposits and withdrawals are free.", "source": {"label": "INDmoney US stocks pricing", "url": "https://www.indmoney.com/pricing?type=us-stocks"}}
+    },
+    {
+      "id": "dhan",
+      "name": "Dhan",
+      "short": "Dhan",
+      "kind": "GIFT City route",
+      "page": {"label": "Dhan US stocks page", "url": "https://dhan.co/us-stocks/"},
+      "plans": [
+        {
+          "id": "standard",
+          "name": "Standard pricing",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "min": 0.01, "max": 10.00, "text": "0.10% of trade value, minimum $0.01, maximum $10 per order (the cap is on Dhan's support page)."},
+              "extras": [],
+              "notPublished": ["GST, IFSCA turnover fee, SEC fee and FINRA fee are not printed on Dhan's pricing or support pages, so the total below leaves them out."],
+              "source2": {"label": "Dhan support, how brokerage works", "url": "https://dhan.co/support/platforms/us-stocks/how-does-brokerage-work-is-it-charged-on-buy-and-sell-both-for-us-stocks/"}
+            },
+            "UK": {"unavailable": "Dhan does not publish a UCITS or London rate on the pages checked."}
+          }
+        }
+      ],
+      "funding": {"asOf": "2026-12-06", "text": "Deposits and withdrawals are free.", "source": {"label": "Dhan US stocks page", "url": "https://dhan.co/us-stocks/"}}
+    },
+    {
+      "id": "vested",
+      "name": "Vested Finance",
+      "short": "Vested",
+      "kind": "Basic plan",
+      "page": {"label": "Vested India pricing", "url": "https://vestedfinance.com/in/pricing/"},
+      "plans": [
+        {
+          "id": "basic",
+          "name": "Basic plan",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.0025, "max": 35.00, "text": "0.25% of trade amount, maximum $35."},
+              "extras": [],
+              "notPublished": ["GST and regulatory fees on trades are not printed on Vested's pricing page, so the total below leaves them out.", "The Premium plan's brokerage rate is not shown on the India pricing page, so it is not included."]
+            },
+            "UK": {"unavailable": "Vested does not publish a UCITS or London rate on the page checked."}
+          }
+        }
+      ],
+      "funding": {"asOf": "2026-12-06", "depositFee": 3.00, "depositFeeBelow": 100, "text": "Deposits are free above $100 and cost $3 below $100. Withdrawals cost $5.", "source": {"label": "Vested India pricing", "url": "https://vestedfinance.com/in/pricing/"}}
+    },
+    {
+      "id": "tickertape",
+      "name": "Tickertape",
+      "short": "Tickertape",
+      "kind": "GIFT City route",
+      "page": {"label": "Tickertape US pricing", "url": "https://www.tickertape.in/us-stocks/pricing"},
+      "plans": [
+        {
+          "id": "basic",
+          "name": "Basic",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.002, "max": 25.00, "text": "0.20% of trade value, maximum $25, plus GST."},
+              "gstOnBrokerage": true,
+              "extras": ["sec_plain", "taf_zero", "ifsca", "cat_pct"],
+              "ifsca": {"pct": 0.00005, "text": "0.005% of trade value."},
+              "catPct": 0.000035,
+              "secPct": 0.0000206,
+              "notPublished": ["The page says all charges are subject to GST. It does not say whether that covers the IFSCA and CAT fees, so GST is added on brokerage only."]
+            },
+            "UK": {"unavailable": "Tickertape does not publish a UCITS or London rate on the page checked."}
+          },
+          "funding": {"asOf": "2026-12-06", "depositFee": 1.00, "text": "$1 per deposit on Basic.", "source": {"label": "Tickertape US pricing", "url": "https://www.tickertape.in/us-stocks/pricing"}}
+        },
+        {
+          "id": "pro",
+          "name": "PRO",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.0015, "max": 25.00, "text": "0.15% of trade value, maximum $25, plus GST."},
+              "gstOnBrokerage": true,
+              "extras": ["sec_plain", "taf_zero", "ifsca", "cat_pct"],
+              "ifsca": {"pct": 0.00005, "text": "0.005% of trade value."},
+              "catPct": 0.000035,
+              "secPct": 0.0000206,
+              "notPublished": ["The PRO subscription price is not shown on the pricing page, so it is not included.", "The page says all charges are subject to GST. It does not say whether that covers the IFSCA and CAT fees, so GST is added on brokerage only."]
+            },
+            "UK": {"unavailable": "Tickertape does not publish a UCITS or London rate on the page checked."}
+          },
+          "funding": {"asOf": "2026-12-06", "depositFee": 0, "text": "Deposits are free for PRO users.", "source": {"label": "Tickertape US pricing", "url": "https://www.tickertape.in/us-stocks/pricing"}}
+        }
+      ]
+    }
+  ]
+}

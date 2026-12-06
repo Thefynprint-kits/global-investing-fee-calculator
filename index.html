@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global investing fee calculator</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#faf6ee;--card:#fffdf8;--ink:#14213d;--mute:#5d6578;--line:#e4dccb;--acc:#e0a526;--pos:#0b7a4b;--neg:#b3261e;--posbg:#e6f3ec;--hover:rgba(224,165,38,.12);--s1:#3b6fd4;--s2:#14213d;--s3:#e0a526;--s4:#8a8f9c;--s5:#a8714b;--s6:#7a52b8}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#171e2b;--ink:#f1ede4;--mute:#a4abba;--line:#2a3345;--pos:#5fd09a;--neg:#ff8f87;--posbg:#17332a;--hover:rgba(224,165,38,.14);--s1:#6f9bf0;--s2:#f1ede4;--s3:#e0a526;--s4:#7f8797;--s5:#d29a73;--s6:#a98be0}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans",sans-serif}
+button,input,select,textarea,svg text{font-family:"Noto Sans",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px 64px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
+header.top h1{font-size:23px;line-height:1.2;margin:2px 0 6px;letter-spacing:-.2px}
+.logo{height:32px;width:auto;display:block;flex:none}
+@media(prefers-color-scheme:dark){.logo{filter:invert(1) hue-rotate(180deg)}}
+.sub{color:var(--mute);margin:0 0 6px}
+.asof{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pos);display:inline-block}
+h2{font-size:18px;margin:32px 0 10px}
+h3{font-size:15px;margin:0 0 6px}
+a{color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:8px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.chip:focus-visible,.btn:focus-visible,summary:focus-visible,th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
+.chip{border-radius:999px;padding:6px 12px}
+.btn{border-radius:10px;padding:8px 13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.btn.go{background:var(--acc);color:#14213d;border-color:var(--acc);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+.f input,.f select{font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.f input:focus,.f select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.f.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.f.chk input{width:auto}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;background:var(--card)}
+@media(min-width:721px){th:first-child,td:first-child{position:sticky;left:0;z-index:1}}
+th{font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none;vertical-align:bottom}
+th.nosort{cursor:default}
+th.s::after{content:" ↓"}th.s.asc::after{content:" ↑"}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hover)}
+td.nm b{display:block;font-size:14px}
+td.nm span{font-size:12px;color:var(--mute);font-weight:400}
+td.nm select{font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 4px;margin-top:3px;max-width:150px}
+td.tot{font-weight:700}
+tr.best td.tot{color:var(--pos)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--posbg);color:var(--pos);margin-left:6px;vertical-align:middle}
+.na{color:var(--mute)}
+.strike{text-decoration:line-through;color:var(--mute);margin-right:4px;font-size:12.5px}
+.lim{display:block;font-size:11.5px;color:var(--mute)}
+td.unavail{color:var(--mute);font-size:13px;white-space:normal;text-align:left}
+.chartbox{position:relative}
+svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;display:none;white-space:nowrap;z-index:5}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .l{font-size:12px;color:var(--mute)}.tile .v{font-size:21px;font-weight:700;margin:2px 0}.tile .p{font-size:12.5px;color:var(--mute)}
+details.fs{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0;padding:10px 14px}
+details.fs summary{cursor:pointer;font-weight:600}
+ul.fl{list-style:none;padding:0;margin:10px 0 0}
+ul.fl li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+ul.fl li:first-child{border-top:0}
+ul.fl .d{color:var(--mute);font-size:12.5px;display:block}
+ul.np{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+.faq{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+details.q{padding:12px 16px;border-top:1px solid var(--line)}
+details.q:first-child{border-top:0}
+details.q summary{cursor:pointer;font-weight:600}
+details.q p{margin:8px 0 0;color:var(--mute)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.share input{flex:1;min-width:200px;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.back{display:inline-block;margin:0 0 14px;font-size:14px;color:var(--mute);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
+@media(min-width:721px){.logo{height:44px}header.top h1{font-size:28px}.wrap{padding-top:28px}}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+td.nm{white-space:normal;min-width:120px;max-width:150px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><h1>Global investing fee calculator</h1><p class="sub">See what it costs to buy US and UK-listed funds from India, platform by platform, for one trade or for a whole year.</p></div><img class="logo" alt="Thefynprint" src="data:image/png;base64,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"></header>
+<p class="asof" id="asof"></p>
+<main id="app"><p class="hint">Loading fees…</p></main>
+
+<h2>Common questions</h2>
+<div class="faq">
+<details class="q"><summary>What is brokerage?</summary><p>It is the fee a platform charges each time you buy or sell. Some charge a percentage of the trade, some charge per share, and some do both and take whichever is higher.</p></details>
+<details class="q"><summary>What is the minimum and maximum on a fee?</summary><p>A minimum means you pay at least that much even on a tiny trade. A maximum means the fee stops growing past a point, so very large trades get cheaper in percentage terms. The table shows the original number crossed out when either one applied.</p></details>
+<details class="q"><summary>What is GST and who charges it?</summary><p>GST is an 18% tax on the platform's service fee. Some platforms include it in the number they print and some add it on top. The calculator adds it only where the platform says it is extra.</p></details>
+<details class="q"><summary>What are the SEC, FINRA and CAT fees?</summary><p>These are small charges set by US regulators and passed on by brokers. The SEC fee and FINRA fee apply to sells only. The CAT fee is a tiny per-share charge on every trade. Together they are usually a few cents.</p></details>
+<details class="q"><summary>What is the IFSCA turnover fee?</summary><p>Some Indian platforms route US trades through an entity in GIFT City and pass on a small regulator fee based on the trade value. Where a platform lists it, it is included.</p></details>
+<details class="q"><summary>What is a forex markup?</summary><p>When you turn rupees into dollars, some platforms or banks give you a rate slightly worse than the real market rate. That gap is the markup. Most platforms do not print it, so you type in your own number and the calculator adds it.</p></details>
+<details class="q"><summary>What is TCS?</summary><p>Tax collected at source. When you send more than the threshold abroad in a financial year, your bank collects tax on the extra at the time of sending. It is not a fee. You can claim it back against your income tax or get a refund when you file.</p></details>
+<details class="q"><summary>What is a fund expense ratio (TER)?</summary><p>It is the yearly cost of running a fund, taken out of the fund's value automatically. You never see a bill for it, but it lowers your returns. It is the same on every platform for the same fund.</p></details>
+<details class="q"><summary>What is a UCITS fund?</summary><p>A fund set up in Europe under common rules, often listed in London. Indians investing abroad use them as a way to hold global index funds without US estate tax exposure. They trade on the London exchange.</p></details>
+<details class="q"><summary>Why do some platforms show a dagger (†)?</summary><p>It means the platform does not publish every fee, such as GST, exchange fees or pass-through charges. We leave out what is not published instead of guessing, so the real total can be a little higher.</p></details>
+<details class="q"><summary>Why is the lowest cost not always the best platform?</summary><p>The calculator counts only fees. Things like account opening, withdrawals, support, the funds on offer, and how easily you can sell also matter, and they are not part of these totals.</p></details>
+<details class="q"><summary>What does Interactive Brokers volume tier mean?</summary><p>On its tiered plan, Interactive Brokers charges less per share as your monthly trading volume grows. Pick the tier that matches how much you trade in a month.</p></details>
+<details class="q"><summary>Why does the year view use an example rupee rate?</summary><p>The rupee rate changes every day, so the page uses ₹95 per dollar as an example. Change it to the rate your bank gives you. Fees printed in dollars convert at that rate.</p></details>
+<details class="q"><summary>Does this include selling later?</summary><p>The yearly view counts buying only. Use the one-trade view with Sell selected to see the cost of a sale, which adds the SEC and FINRA fees.</p></details>
+<details class="q"><summary>How often is the fee data updated?</summary><p>Fees are re-checked against each platform's own page once a month. Every fee on the page shows its date and links to where it came from.</p></details>
+</div>
+
+<h2>Notes</h2>
+<ul class="notes">
+<li>Fees come from fees.json, which sits beside this page. Each fee has a date and a link to the platform's own page.</li>
+<li>A fee that a platform does not publish is left out and listed under the table, never estimated.</li>
+<li>Zerodha also offers US investing and is not included yet.</li>
+</ul>
+</div>
+<script>/* Fee engine. Pure functions, no DOM. Works in the browser (window.FeeEngine) and in Node (module.exports). */
+(function (root) {
+  'use strict';
+
+  function applyLimits(raw, min, max) {
+    var v = raw, limit = null, lim = null;
+    if (min != null && v < min) { v = min; limit = 'min'; lim = min; }
+    if (max != null && v > max) { v = max; limit = 'max'; lim = max; }
+    return { raw: raw, value: v, limit: limit, limitValue: lim };
+  }
+
+  /* Brokerage for ONE trade. rule comes from fees.json. opts: {qty, price, tierIndex} */
+  function brokerageOne(rule, qty, price, tierIndex) {
+    var value = qty * price, raw, min = rule.min, max = rule.max;
+    var cap = rule.maxPctOfValue != null ? value * rule.maxPctOfValue : null;
+    if (cap != null) max = (max != null) ? Math.min(max, cap) : cap;
+    switch (rule.rule) {
+      case 'pct': raw = value * rule.pct + (rule.ticket || 0); break;
+      case 'perShare': raw = qty * rule.perShare; break;
+      case 'higherOf': raw = Math.max(qty * rule.perShare, value * rule.pct); break;
+      case 'tieredShare': raw = qty * rule.tiers[tierIndex || 0].perShare; break;
+      case 'tieredPct': raw = value * rule.tiers[tierIndex || 0].pct; break;
+      default: throw new Error('Unknown brokerage rule ' + rule.rule);
+    }
+    return applyLimits(raw, min, max);
+  }
+
+  function isoToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  function findPlatform(data, id) { return data.platforms.filter(function (p) { return p.id === id; })[0]; }
+  function findPlan(platform, planId) { return platform.plans.filter(function (p) { return p.id === planId; })[0] || platform.plans[0]; }
+
+  /* Cost of n identical trades. input: {platformId, planId, market:'US'|'UK', side:'buy'|'sell', qty, price, n, tierIndex, fxPct, today}
+     Returns {available, unavailable, parts:{...}, total, notes, brokerage:{raw,limit,limitValue}} */
+  function tradeCost(data, input) {
+    var platform = findPlatform(data, input.platformId);
+    var plan = findPlan(platform, input.planId);
+    var m = plan.markets[input.market];
+    if (!m || m.unavailable) return { available: false, unavailable: (m && m.unavailable) || 'No published rate found.', platform: platform, plan: plan };
+    var qty = input.qty, price = input.price, n = input.n || 1, sell = input.side === 'sell';
+    var value = qty * price, reg = data.usRegulatory, today = input.today || isoToday();
+    var rule = m.brokerage;
+    if (m.pennyBelow && price < m.pennyBelow) rule = m.brokeragePenny;
+    var b = brokerageOne(rule, qty, price, input.tierIndex);
+    var parts = { brokerage: b.value * n, gst: 0, ifsca: 0, sec: 0, taf: 0, cat: 0, clearing: 0, passthrough: 0, fx: 0 };
+    if (m.gstOnBrokerage) parts.gst = parts.brokerage * data.gst.rate;
+    var ex = m.extras || [];
+    ex.forEach(function (k) {
+      switch (k) {
+        case 'sec': if (sell) parts.sec = value * reg.sec.ofSaleValue * n; break;
+        case 'sec_min': if (sell) parts.sec = Math.max(0.01, value * reg.sec.ofSaleValue) * n; break;
+        case 'sec_plain': if (sell) parts.sec = value * m.secPct * n; break;
+        case 'taf':
+        case 'taf_min':
+          if (sell && today > reg.taf.holidayUntil) {
+            var t = qty * reg.taf.perShareSold;
+            if (k === 'taf_min') t = Math.max(0.01, t);
+            parts.taf = Math.min(reg.taf.max, t) * n;
+          }
+          break;
+        case 'taf_zero': break;
+        case 'cat': parts.cat = qty * reg.cat.perShare * n; break;
+        case 'cat_pct': parts.cat = value * m.catPct * n; break;
+        case 'clearing': parts.clearing = qty * reg.clearing.perShare * n; break;
+        case 'passthrough': parts.passthrough = b.value * (reg.passthrough.ofCommission[0] + reg.passthrough.ofCommission[1]) * n; break;
+        case 'ifsca': parts.ifsca = Math.max(m.ifsca.min || 0, value * m.ifsca.pct) * n; break;
+      }
+    });
+    parts.fx = value * n * ((input.fxPct || 0) / 100);
+    var gov = parts.ifsca + parts.sec + parts.taf + parts.cat + parts.clearing + parts.passthrough;
+    var total = parts.brokerage + parts.gst + gov + parts.fx;
+    var rawN = b.limit ? b.raw * n : null;
+    return {
+      available: true, platform: platform, plan: plan, market: m, parts: parts, gov: gov, total: total,
+      brokerage: { rawTotal: rawN, limit: b.limit, limitValue: b.limitValue },
+      holiday: ex.indexOf('taf') >= 0 || ex.indexOf('taf_min') >= 0 ? (today <= reg.taf.holidayUntil) : false
+    };
+  }
+
+  /* Cost of a year of investing. input: {platformId, planId, market, invUsd, rounds, scrips, price, tierIndex, mgmtPct, terPct, fxPct, gstOnMgmt, today}
+     Execution fees are for BUY trades. Funding fees use one deposit per buying round. */
+  function yearCost(data, input) {
+    var trades = input.scrips * input.rounds, tv = input.invUsd / trades, qty = tv / input.price;
+    var t = tradeCost(data, { platformId: input.platformId, planId: input.planId, market: input.market, side: 'buy', qty: qty, price: input.price, n: trades, tierIndex: input.tierIndex, fxPct: 0, today: input.today });
+    if (!t.available) return t;
+    var platform = t.platform, plan = t.plan;
+    var fund = plan.funding || platform.funding || {};
+    var dep = input.invUsd / input.rounds, deposits = input.rounds;
+    var conversion = 0, depositFees = 0;
+    if (fund.conversionPct != null) conversion = Math.max(dep * fund.conversionPct, fund.conversionMin || 0) * deposits;
+    if (fund.depositFee) depositFees = (fund.depositFeeBelow == null || dep < fund.depositFeeBelow ? fund.depositFee : 0) * deposits;
+    var fxUser = input.invUsd * ((input.fxPct || 0) / 100);
+    var mgmt = input.invUsd * ((input.mgmtPct || 0) / 100), gstMgmt = input.gstOnMgmt ? mgmt * data.gst.rate : 0, ter = input.invUsd * ((input.terPct || 0) / 100);
+    var forex = fxUser + conversion + depositFees;
+    var upfront = forex + t.parts.brokerage + t.parts.gst + t.gov;
+    var annual = mgmt + gstMgmt + ter;
+    var total = upfront + annual;
+    return {
+      available: true, platform: platform, plan: plan, market: t.market, trades: trades, tradeValue: tv,
+      lines: { forexUser: fxUser, conversion: conversion, depositFees: depositFees, forex: forex, brokerage: t.parts.brokerage, gst: t.parts.gst, gov: t.gov, mgmt: mgmt, gstMgmt: gstMgmt, ter: ter },
+      brokerageLimit: t.brokerage, upfront: upfront, annual: annual, total: total, pct: input.invUsd > 0 ? total / input.invUsd * 100 : 0, parts: t.parts, fund: fund
+    };
+  }
+
+  function tcs(amount, threshold, rate) {
+    var subject = amount > threshold ? amount - threshold : 0;
+    var tax = subject * rate;
+    return { base: amount, subject: subject, tax: tax, outflow: amount + tax };
+  }
+
+  var api = { brokerageOne: brokerageOne, tradeCost: tradeCost, yearCost: yearCost, tcs: tcs, findPlatform: findPlatform, findPlan: findPlan, isoToday: isoToday };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FeeEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>(function () {
+  'use strict';
+  var E = window.FeeEngine, D = null;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var usd = function (n) { if (n == null || !isFinite(n)) return '–'; var a = Math.abs(n); return '$' + (a > 0 && a < 0.01 ? n.toFixed(4) : n.toFixed(2)); };
+  var inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+  var pc = function (n) { return n.toFixed(2) + '%'; };
+  var dfmt = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  var num = function (v, d) { var x = parseFloat(v); return isFinite(x) ? x : d; };
+  var link = function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a>'; };
+
+  var S = {
+    mode: 'trade', market: 'US', sel: [], plan: {}, tier: 0, sort: { k: 'total', asc: true },
+    trade: { side: 'buy', qty: 100, price: 100, n: 1, fx: 0 },
+    year: { inr: 1200000, rate: 95, rounds: 12, scrips: 4, price: 100, ter: 0.15, mgmt: 0, gstMgmt: true, fx: 0 },
+    fxEach: {}, tcsAmt: 1200000, tcsThr: 1000000
+  };
+  var EX = { inr: 1200000, rate: 95, rounds: 12, scrips: 4, price: 100, ter: 0.15 };
+
+  function planId(id) { var p = E.findPlatform(D, id); return S.plan[id] || p.plans[0].id; }
+  function fxFor(id) { var v = S.fxEach[id]; return (v === undefined || v === '') ? S.trade.fx : num(v, 0); }
+  function tierList() {
+    var ib = E.findPlatform(D, 'ibkr'), pl = E.findPlan(ib, 'tiered');
+    var m = pl.markets[S.market]; return m && m.brokerage.tiers ? m.brokerage.tiers : [];
+  }
+  function tierIdx() { var t = tierList(); return Math.max(0, Math.min(S.tier, t.length - 1)); }
+  function describe(rule, ti) {
+    var p = function (x) { return (x * 100).toFixed(x * 100 % 1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '') + '%'; };
+    var tail = (rule.ticket ? ' + $' + rule.ticket.toFixed(2) : '');
+    if (rule.rule === 'pct') return p(rule.pct) + tail;
+    if (rule.rule === 'perShare') return '$' + rule.perShare + ' per share';
+    if (rule.rule === 'higherOf') return '$' + rule.perShare + ' per share or ' + p(rule.pct);
+    if (rule.rule === 'tieredShare') return '$' + rule.tiers[ti].perShare + ' per share';
+    if (rule.rule === 'tieredPct') return p(rule.tiers[ti].pct);
+    return '';
+  }
+  function incompleteMark(r) { return (r.market.notPublished && r.market.notPublished.length) ? ' <span class="na" title="Some fees are not published. See the notes under the table.">†</span>' : ''; }
+
+  /* ---------- results: one trade ---------- */
+  function tradeRows() {
+    return S.sel.map(function (id) {
+      var r = E.tradeCost(D, { platformId: id, planId: planId(id), market: S.market, side: S.trade.side, qty: S.trade.qty, price: S.trade.price, n: S.trade.n, tierIndex: tierIdx(), fxPct: fxFor(id) });
+      return { id: id, p: E.findPlatform(D, id), r: r };
+    });
+  }
+  function yearRows() {
+    var y = S.year, invUsd = y.inr / y.rate;
+    return S.sel.map(function (id) {
+      var r = E.yearCost(D, { platformId: id, planId: planId(id), market: S.market, invUsd: invUsd, rounds: y.rounds, scrips: y.scrips, price: y.price, tierIndex: tierIdx(), mgmtPct: y.mgmt, terPct: y.ter, fxPct: fxFor(id), gstOnMgmt: y.gstMgmt });
+      return { id: id, p: E.findPlatform(D, id), r: r };
+    });
+  }
+  function planSelect(row) {
+    var pls = row.p.plans;
+    if (pls.length < 2) return '<span>' + esc(pls[0].name) + '</span>';
+    return '<select data-plan="' + row.id + '" aria-label="Plan for ' + esc(row.p.name) + '">' + pls.map(function (x) { return '<option value="' + x.id + '"' + (x.id === planId(row.id) ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>';
+  }
+  function nameCell(row) {
+    return '<td class="nm"><b><a href="#' + row.id + '">' + esc(row.p.name) + '</a>' + (row.best ? '<span class="badge">Lowest listed cost</span>' : '') + '</b>' + planSelect(row) + '</td>';
+  }
+  function sortRows(rows, getters) {
+    var ok = rows.filter(function (x) { return x.r.available; }), bad = rows.filter(function (x) { return !x.r.available; });
+    var g = getters[S.sort.k] || getters.total;
+    ok.sort(function (a, b) { if (S.sort.k === 'name') return S.sort.asc ? a.p.name.localeCompare(b.p.name) : b.p.name.localeCompare(a.p.name); return S.sort.asc ? g(a) - g(b) : g(b) - g(a); });
+    if (ok.length > 1) { var m = Math.min.apply(null, ok.map(getters.total)); ok.forEach(function (x) { x.best = Math.abs(getters.total(x) - m) < 1e-9; }); }
+    return ok.concat(bad);
+  }
+  function head(cols) {
+    return '<thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '" tabindex="0" class="' + (S.sort.k === c[0] ? 's' + (S.sort.asc ? ' asc' : '') : '') + '"' + (c[0] === 'name' ? ' style="text-align:left"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead>';
+  }
+  function unavailRow(row, span) { return '<tr><td class="nm"><b>' + esc(row.p.name) + '</b><span>Not shown</span></td><td class="unavail" colspan="' + (span - 1) + '">' + esc(row.r.unavailable) + '</td></tr>'; }
+
+  function tradeTable() {
+    var rows = tradeRows(), v = S.trade.qty * S.trade.price * S.trade.n;
+    var G = { name: 0, brok: function (x) { return x.r.parts.brokerage; }, gst: function (x) { return x.r.parts.gst; }, gov: function (x) { return x.r.gov; }, fx: function (x) { return x.r.parts.fx; }, total: function (x) { return x.r.total; }, pct: function (x) { return v > 0 ? x.r.total / v : 0; } };
+    rows = sortRows(rows, G);
+    var cols = [['name', 'Platform and plan'], ['rate', 'Rate used'], ['brok', 'Platform fee (brokerage)'], ['gst', 'GST on platform fee'], ['gov', 'Government and exchange fees'], ['fx', 'Forex markup you enter'], ['total', 'Total cost'], ['pct', '% of trade value']];
+    var html = '<div class="tw"><table id="tbl">' + head(cols).replace('data-k="rate" tabindex="0"', 'data-k="rate" class="nosort"') + '<tbody>';
+    rows.forEach(function (row) {
+      if (!row.r.available) { html += unavailRow(row, cols.length); return; }
+      var r = row.r, b = r.brokerage, rule = (r.market.pennyBelow && S.trade.price < r.market.pennyBelow) ? r.market.brokeragePenny : r.market.brokerage;
+      var limTxt = b.limit ? '<span class="lim">' + (b.limit === 'min' ? 'Minimum' : 'Maximum') + ' applied (' + usd(b.limitValue) + ' per trade)</span>' : '';
+      var bc = (b.rawTotal != null ? '<span class="strike">' + usd(b.rawTotal) + '</span>' : '') + usd(r.parts.brokerage) + limTxt;
+      html += '<tr class="' + (row.best ? 'best' : '') + '">' + nameCell(row) + '<td>' + esc(describe(rule, tierIdx())) + '</td><td>' + bc + '</td><td>' + (r.parts.gst ? usd(r.parts.gst) : '<span class="na">–</span>') + '</td><td>' + (r.gov ? usd(r.gov) : '<span class="na">–</span>') + '</td><td>' + (r.parts.fx ? usd(r.parts.fx) : '<span class="na">–</span>') + '</td><td class="tot">' + usd(r.total) + incompleteMark(r) + '</td><td>' + (v > 0 ? pc(r.total / v * 100) : '–') + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="hint">How this is calculated: each total is the platform fee for the trade, plus GST on that fee where the platform charges it, plus the government and exchange fees it prints, plus the forex markup you typed in, multiplied by the number of trades. A crossed-out number is the fee before a minimum or maximum was applied. † means the platform leaves some fees unpublished, listed below.</p>';
+    return html;
+  }
+
+  function yearTable() {
+    var y = S.year, rows = yearRows(), R = y.rate;
+    var G = { name: 0, forex: function (x) { return x.r.lines.forex; }, brok: function (x) { return x.r.lines.brokerage; }, gst: function (x) { return x.r.lines.gst; }, gov: function (x) { return x.r.lines.gov; }, adv: function (x) { return x.r.lines.mgmt + x.r.lines.gstMgmt; }, ter: function (x) { return x.r.lines.ter; }, total: function (x) { return x.r.total; }, pct: function (x) { return x.r.pct; } };
+    rows = sortRows(rows, G);
+    var cols = [['name', 'Platform and plan'], ['forex', 'Forex and deposit fees'], ['brok', 'Platform fee (brokerage)'], ['gst', 'GST on platform fee'], ['gov', 'Government and exchange fees'], ['adv', 'Adviser fee (with GST)'], ['ter', 'Fund expense ratio'], ['total', 'Total for the year'], ['pct', '% of amount invested']];
+    var cell = function (usdv) { return usdv ? inr(usdv * R) : '<span class="na">–</span>'; };
+    var html = '<div class="tw"><table id="tbl" style="min-width:760px">' + head(cols) + '<tbody>';
+    rows.forEach(function (row) {
+      if (!row.r.available) { html += unavailRow(row, cols.length); return; }
+      var r = row.r, l = r.lines;
+      html += '<tr class="' + (row.best ? 'best' : '') + '">' + nameCell(row) + '<td>' + cell(l.forex) + '</td><td>' + cell(l.brokerage) + '</td><td>' + cell(l.gst) + '</td><td>' + cell(l.gov) + '</td><td>' + cell(l.mgmt + l.gstMgmt) + '</td><td>' + cell(l.ter) + '</td><td class="tot">' + inr(r.total * R) + incompleteMark(r) + '</td><td>' + pc(r.pct) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    var first = rows.filter(function (x) { return x.r.available; })[0];
+    var tr = first ? first.r.trades : 0, tv = first ? first.r.tradeValue * R : 0;
+    html += '<p class="hint">How this is calculated: ' + inr(y.inr) + ' becomes $' + (y.inr / R).toFixed(0) + ' at ₹' + R + ' per dollar and is split across ' + tr + ' buys of about ' + inr(tv) + ' each. Every buy pays that platform\'s fees, each deposit pays any published conversion or deposit fee, and the fund expense ratio and adviser fee are charged on the full amount. Selling later costs extra and is not included. † means some fees are unpublished, listed below.</p>';
+    return html;
+  }
+
+  function feeSheet() {
+    var out = '<h3 style="margin-top:18px">Every fee used, with its date and source</h3>';
+    S.sel.forEach(function (id) {
+      var p = E.findPlatform(D, id), pl = E.findPlan(p, planId(id)), m = pl.markets[S.market];
+      out += '<details class="fs"><summary>' + esc(p.name) + ' · ' + esc(pl.name) + '</summary>' + (m && !m.unavailable ? feeList(p, pl, m) : '<p class="hint">' + esc((m && m.unavailable) || 'No published rate found.') + '</p>') + '</details>';
+    });
+    return out;
+  }
+  function li(text, asOf, src) { return '<li>' + text + '<span class="d">As of ' + dfmt(asOf) + ' · ' + link(src) + '</span></li>'; }
+  function feeList(p, pl, m) {
+    var reg = D.usRegulatory, items = '', src = m.source2 || p.page;
+    items += li('<b>Platform fee:</b> ' + esc(m.brokerage.text), m.asOf, src);
+    if (m.pennyBelow) items += li(esc(m.brokeragePenny.text), m.asOf, src);
+    if (m.gstOnBrokerage) items += li('<b>GST:</b> ' + (D.gst.rate * 100) + '% on the platform fee. ' + esc(D.gst.note), D.gst.asOf, D.gst.source);
+    (m.extras || []).forEach(function (k) {
+      if (k === 'sec' || k === 'sec_min') items += li('<b>SEC fee:</b> ' + (reg.sec.ofSaleValue * 100).toFixed(5).replace(/0+$/, '') + '% of the sale value, sells only' + (k === 'sec_min' ? ', minimum $0.01' : ''), reg.sec.asOf, reg.sec.source);
+      if (k === 'sec_plain') items += li('<b>SEC fee:</b> ' + (m.secPct * 100).toFixed(5).replace(/0+$/, '') + '% of the sale value, sells only', m.asOf, src);
+      if (k === 'taf' || k === 'taf_min') items += li('<b>FINRA fee:</b> $' + reg.taf.perShareSold + ' per share sold, at most $' + reg.taf.max + (k === 'taf_min' ? ', at least $0.01' : '') + ', sells only. FINRA has waived it until ' + dfmt(reg.taf.holidayUntil) + ', so it counts as zero until then.', reg.taf.asOf, reg.taf.source);
+      if (k === 'taf_zero') items += li('<b>FINRA fee:</b> $0.00 on sells', m.asOf, src);
+      if (k === 'cat') items += li('<b>CAT fee:</b> $' + reg.cat.perShare + ' per share', reg.cat.asOf, reg.cat.source);
+      if (k === 'cat_pct') items += li('<b>CAT fee:</b> ' + (m.catPct * 100).toFixed(4).replace(/0+$/, '') + '% of trade value', m.asOf, src);
+      if (k === 'clearing') items += li('<b>Clearing fee:</b> $' + reg.clearing.perShare + ' per share', reg.clearing.asOf, reg.clearing.source);
+      if (k === 'passthrough') items += li('<b>Pass-through fees:</b> ' + reg.passthrough.ofCommission.join(' + ') + ' of the commission', reg.passthrough.asOf, reg.passthrough.source);
+      if (k === 'ifsca') items += li('<b>IFSCA turnover fee:</b> ' + esc(m.ifsca.text), m.asOf, src);
+    });
+    var f = pl.funding || p.funding; if (f) items += li('<b>Deposits and forex:</b> ' + esc(f.text), f.asOf, f.source);
+    var np = (m.notPublished || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    return '<ul class="fl">' + items + '</ul>' + (np ? '<p class="hint" style="margin-bottom:0">Not published, so left out:</p><ul class="np">' + np + '</ul>' : '');
+  }
+
+  /* ---------- worked example ---------- */
+  var SEG = [['Forex and deposit fees', 's1'], ['Platform fee', 's2'], ['GST on platform fee', 's3'], ['Government and exchange fees', 's4'], ['Fund expense ratio', 's5']];
+  function exampleBlock() {
+    var invUsd = EX.inr / EX.rate, rows = [];
+    D.platforms.forEach(function (p) {
+      var r = E.yearCost(D, { platformId: p.id, planId: p.plans[0].id, market: 'US', invUsd: invUsd, rounds: EX.rounds, scrips: EX.scrips, price: EX.price, tierIndex: 0, mgmtPct: 0, terPct: EX.ter, fxPct: 0, gstOnMgmt: false });
+      if (r.available) rows.push({ p: p, r: r, v: [r.lines.forex, r.lines.brokerage, r.lines.gst, r.lines.gov, r.lines.ter].map(function (x) { return x * EX.rate; }) });
+    });
+    rows.sort(function (a, b) { return a.r.total - b.r.total; });
+    var max = Math.max.apply(null, rows.map(function (x) { return x.r.total * EX.rate; })), W = 480, lx = 84, rh = 36, H = rows.length * rh + 8, bw = W - lx - 92, svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Where the money goes, by platform">';
+    rows.forEach(function (row, i) {
+      var y = 4 + i * rh, x = lx, tot = row.r.total * EX.rate;
+      svg += '<text x="' + (lx - 8) + '" y="' + (y + 21) + '" text-anchor="end" font-size="13" style="fill:var(--ink)">' + esc(row.p.short) + '</text>';
+      row.v.forEach(function (val, j) {
+        var w = max > 0 ? val / max * bw : 0; if (w <= 0) return;
+        svg += '<rect class="seg" x="' + x.toFixed(1) + '" y="' + (y + 6) + '" width="' + Math.max(w, 0.8).toFixed(1) + '" height="22" style="fill:var(--' + SEG[j][1] + ')" data-t="' + esc(row.p.name + ' · ' + SEG[j][0] + ' ' + inr(val)) + '"></rect>'; x += w;
+      });
+      svg += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 21) + '" font-size="13" font-weight="700" style="fill:var(--ink)">' + inr(tot) + '</text>';
+    });
+    svg += '</svg>';
+    var tcs = E.tcs(EX.inr, D.tcs.threshold, D.tcs.rate), n = rows[0].r.trades;
+    var legend = SEG.map(function (s) { return '<span><i style="background:var(--' + s[1] + ')"></i>' + s[0] + '</span>'; }).join('');
+    return '<h2>A worked example</h2><div class="card"><p style="margin:0 0 4px"><b>' + inr(EX.inr) + ' into US ETFs over one year.</b> Four funds, bought once a month (' + n + ' buys of about ' + inr(EX.inr / n) + '), at ₹' + EX.rate + ' per dollar, fund expense ratio ' + EX.ter + '%, no adviser fee and no forex markup. Each bar is the cost of the year on that platform\'s first plan.</p>' +
+      '<div class="chartbox" id="exbox">' + svg + '<div class="tip" id="extip"></div></div><div class="legend">' + legend + '</div>' +
+      '<p class="hint">How this is calculated: the engine below is run for each platform with these numbers. Buys pay the platform\'s published fees, and the fund expense ratio is charged on the full amount. Tax collected at source is not in the bars. On ' + inr(EX.inr) + ' it is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax. Platforms that leave fees unpublished (Dhan, Vested) look cheaper than they may be.</p>' +
+      '<div class="bar"><button class="btn go" id="useEx">Try these numbers in the calculator</button></div></div>';
+  }
+
+  /* ---------- calculator frame ---------- */
+  function chips() {
+    return D.platforms.map(function (p) {
+      var on = S.sel.indexOf(p.id) >= 0;
+      return '<button class="chip' + (on ? ' on' : '') + '" data-chip="' + p.id + '" aria-pressed="' + on + '"' + (!on && S.sel.length >= 6 ? ' disabled' : '') + '>' + esc(p.short) + '</button>';
+    }).join('');
+  }
+  function field(id, label, val, extra) { return '<label class="f">' + label + '<input id="' + id + '" type="number" inputmode="decimal" value="' + val + '" ' + (extra || '') + '></label>'; }
+  function controls() {
+    var s = '<div class="bar"><div class="seg" id="modeSeg"><button data-mode="trade" class="' + (S.mode === 'trade' ? 'on' : '') + '">Cost of one trade</button><button data-mode="year" class="' + (S.mode === 'year' ? 'on' : '') + '">Cost of a year</button></div>' +
+      '<div class="seg" id="mktSeg"><button data-mkt="US" class="' + (S.market === 'US' ? 'on' : '') + '">US stocks and ETFs</button><button data-mkt="UK" class="' + (S.market === 'UK' ? 'on' : '') + '">UK-listed funds (UCITS)</button></div></div>';
+    s += '<div class="bar" id="chips" style="margin-top:2px"><span class="hint" style="margin:0">Compare up to six</span>' + chips() + '</div>';
+    var g = '';
+    if (S.mode === 'trade') {
+      g += '<label class="f">Buy or sell<select id="side"><option value="buy"' + (S.trade.side === 'buy' ? ' selected' : '') + '>Buy</option><option value="sell"' + (S.trade.side === 'sell' ? ' selected' : '') + '>Sell</option></select></label>';
+      g += field('qty', 'Number of shares or units', S.trade.qty, 'min="0" step="any"') + field('price', 'Price of one share or unit ($)', S.trade.price, 'min="0" step="0.01"') + field('n', 'Number of trades', S.trade.n, 'min="1" step="1"');
+      g += field('fx', 'Forex markup you pay (%)', S.trade.fx, 'min="0" step="0.05"');
+    } else {
+      var y = S.year;
+      g += field('yinr', 'Amount to invest in a year (₹)', y.inr, 'min="0" step="10000"') + field('yrate', 'Rupees per dollar (example, change it)', y.rate, 'min="1" step="0.01"') + field('yrounds', 'Buying rounds in the year', y.rounds, 'min="1" step="1"') + field('yscrips', 'Number of funds or shares', y.scrips, 'min="1" step="1"') + field('yprice', 'Price of one share or unit ($)', y.price, 'min="0.01" step="0.01"');
+      g += field('yter', 'Fund expense ratio (%)', y.ter, 'min="0" step="0.01"') + field('ymgmt', 'Adviser fee, if you pay one (%)', y.mgmt, 'min="0" step="0.05"') + field('yfx', 'Forex markup you pay (%)', y.fx, 'min="0" step="0.05"');
+      g += '<label class="f chk"><input id="ygst" type="checkbox"' + (y.gstMgmt ? ' checked' : '') + '> Add 18% GST on the adviser fee</label>';
+    }
+    if (S.sel.indexOf('ibkr') >= 0 && E.findPlan(E.findPlatform(D, 'ibkr'), planId('ibkr')).id === 'tiered') {
+      g += '<label class="f">Interactive Brokers monthly volume<select id="tier">' + tierList().map(function (t, i) { return '<option value="' + i + '"' + (i === tierIdx() ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('') + '</select></label>';
+    }
+    s += '<div class="grid">' + g + '</div>';
+    s += '<details class="fs" style="margin-top:0"><summary>Set a different forex markup for each platform</summary><div class="grid">' + D.platforms.map(function (p) { return '<label class="f">' + esc(p.short) + ' (%)<input data-fx="' + p.id + '" type="number" min="0" step="0.05" placeholder="same" value="' + (S.fxEach[p.id] === undefined ? '' : S.fxEach[p.id]) + '"></label>'; }).join('') + '</div><p class="hint">Most platforms do not print their forex markup, and banks differ. Type yours here. Paasa\'s published conversion fee is added automatically in the yearly view.</p></details>';
+    return s;
+  }
+  function results() {
+    if (!S.sel.length) return '<p class="hint">Pick at least one platform above.</p>';
+    var t = S.mode === 'trade' ? tradeTable() : yearTable();
+    var np = '';
+    S.sel.forEach(function (id) {
+      var p = E.findPlatform(D, id), m = E.findPlan(p, planId(id)).markets[S.market];
+      if (m && !m.unavailable && m.notPublished && m.notPublished.length) np += '<li><b>' + esc(p.name) + ':</b> ' + m.notPublished.map(esc).join(' ') + '</li>';
+    });
+    var today = E.isoToday(), holiday = today <= D.usRegulatory.taf.holidayUntil;
+    return t + '<ul class="notes">' + (holiday && S.market === 'US' ? '<li>FINRA\'s trading activity fee on US sells is waived until ' + dfmt(D.usRegulatory.taf.holidayUntil) + ', so it shows as zero today. It switches back on from the next day.</li>' : '') + np + '</ul>' +
+      shareBlock() + feeSheet();
+  }
+  function shareBlock() {
+    return '<div class="share"><button class="btn" id="shareBtn">Get a link to this comparison</button><input id="shareUrl" readonly aria-label="Link to this comparison" style="display:none"></div>';
+  }
+  function bindResults() {
+    $$('#tbl th[data-k]').forEach(function (th) {
+      var go = function () { var k = th.dataset.k; if (k === 'rate') return; if (S.sort.k === k) S.sort.asc = !S.sort.asc; else { S.sort.k = k; S.sort.asc = (k === 'name' || k !== 'pct' || true); } paintResults(); };
+      th.onclick = go; th.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
+    $$('[data-plan]').forEach(function (sel) { sel.onchange = function () { S.plan[sel.dataset.plan] = sel.value; paintFrame(); }; });
+    var sb = $('#shareBtn'); if (sb) sb.onclick = function () {
+      var h = '#compare-' + S.sel.join('-'); try { history.replaceState(null, '', h); } catch (e) {}
+      var u = location.href.split('#')[0] + h, i = $('#shareUrl'); i.style.display = ''; i.value = u; i.select();
+      try { navigator.clipboard.writeText(u).then(function () { sb.textContent = 'Link copied'; }, function () { sb.textContent = 'Copy the link below'; }); } catch (e) { sb.textContent = 'Copy the link below'; }
+    };
+  }
+  function paintResults() { $('#res').innerHTML = results(); bindResults(); }
+  function paintFrame() {
+    var host = $('#calc'); host.innerHTML = controls() + '<div id="res"></div>'; bindControls(); paintResults();
+  }
+  function bindControls() {
+    $$('#modeSeg button').forEach(function (b) { b.onclick = function () { S.mode = b.dataset.mode; S.sort = { k: 'total', asc: true }; paintFrame(); }; });
+    $$('#mktSeg button').forEach(function (b) { b.onclick = function () { S.market = b.dataset.mkt; paintFrame(); }; });
+    $$('[data-chip]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.chip, i = S.sel.indexOf(id);
+        if (i >= 0) S.sel.splice(i, 1); else if (S.sel.length < 6) S.sel.push(id);
+        paintFrame();
+      };
+    });
+    var bind = function (id, fn) { var e = $('#' + id); if (e) { e.oninput = function () { fn(e); paintResults(); }; e.onchange = e.oninput; } };
+    bind('side', function (e) { S.trade.side = e.value; });
+    bind('qty', function (e) { S.trade.qty = Math.max(0, num(e.value, 0)); });
+    bind('price', function (e) { S.trade.price = Math.max(0.0001, num(e.value, 0.0001)); });
+    bind('n', function (e) { S.trade.n = Math.max(1, Math.floor(num(e.value, 1))); });
+    bind('fx', function (e) { S.trade.fx = Math.max(0, num(e.value, 0)); });
+    bind('yinr', function (e) { S.year.inr = Math.max(0, num(e.value, 0)); });
+    bind('yrate', function (e) { S.year.rate = Math.max(1, num(e.value, 95)); });
+    bind('yrounds', function (e) { S.year.rounds = Math.max(1, Math.floor(num(e.value, 1))); });
+    bind('yscrips', function (e) { S.year.scrips = Math.max(1, Math.floor(num(e.value, 1))); });
+    bind('yprice', function (e) { S.year.price = Math.max(0.01, num(e.value, 0.01)); });
+    bind('yter', function (e) { S.year.ter = Math.max(0, num(e.value, 0)); });
+    bind('ymgmt', function (e) { S.year.mgmt = Math.max(0, num(e.value, 0)); });
+    bind('yfx', function (e) { S.year.fx = Math.max(0, num(e.value, 0)); S.trade.fx = S.year.fx; });
+    var g = $('#ygst'); if (g) g.onchange = function () { S.year.gstMgmt = g.checked; paintResults(); };
+    var t = $('#tier'); if (t) t.onchange = function () { S.tier = parseInt(t.value, 10) || 0; paintResults(); };
+    $$('[data-fx]').forEach(function (e) { e.oninput = function () { S.fxEach[e.dataset.fx] = e.value === '' ? undefined : num(e.value, 0); if (e.value === '') delete S.fxEach[e.dataset.fx]; paintResults(); }; });
+  }
+
+  /* ---------- TCS ---------- */
+  function tcsBlock() {
+    return '<h2>Tax collected at source (TCS)</h2><div class="card"><p style="margin:0 0 8px">When you send rupees abroad to invest, your bank collects tax at source on the part of the year\'s total above the threshold. It is a pay-in-advance, not an extra fee, because you can claim it against your income tax.</p>' +
+      '<div class="grid">' + field('tcsAmt', 'Total sent abroad this financial year (₹)', S.tcsAmt, 'min="0" step="10000"') + field('tcsThr', 'Threshold before TCS applies (₹)', S.tcsThr, 'min="0" step="10000"') + '</div><div class="tiles" id="tcsOut"></div>' +
+      '<p class="hint">How this is calculated: the part of the amount above the threshold is taxed at ' + (D.tcs.rate * 100) + '%, and the total outflow is the amount plus that tax. Rate and threshold as of ' + dfmt(D.tcs.asOf) + ', from ' + link(D.tcs.source) + ' and ' + link(D.tcs.source2) + '. The threshold counts all your overseas remittances in the year, not just investing.</p></div>';
+  }
+  function paintTcs() {
+    var a = Math.max(0, num($('#tcsAmt').value, 0)), t = Math.max(0, num($('#tcsThr').value, 0)); S.tcsAmt = a; S.tcsThr = t;
+    var r = E.tcs(a, t, D.tcs.rate);
+    $('#tcsOut').innerHTML = [['Amount sent', inr(r.base), ''], ['Amount above the threshold', inr(r.subject), ''], ['TCS collected by the bank', inr(r.tax), 'Claimable against income tax'], ['Total leaving your account', inr(r.outflow), '']].map(function (x) { return '<div class="tile"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="p">' + x[2] + '</div></div>'; }).join('');
+  }
+
+  /* ---------- platform page ---------- */
+  function platformPage(id) {
+    var p = E.findPlatform(D, id), h = '<button class="back" id="backBtn">← Back to the calculator</button><h1 style="font-size:24px;margin:0 0 4px">' + esc(p.name) + '</h1><p class="sub">' + esc(p.kind) + '. Fee page: ' + link(p.page) + '</p>';
+    p.plans.forEach(function (pl) {
+      ['US', 'UK'].forEach(function (mk) {
+        var m = pl.markets[mk]; h += '<h2 style="font-size:16px">' + esc(pl.name) + ' · ' + (mk === 'US' ? 'US stocks and ETFs' : 'UK-listed funds (UCITS)') + '</h2>';
+        h += (m && !m.unavailable) ? '<div class="card">' + feeList(p, pl, m) + '</div>' : '<p class="hint">' + esc((m && m.unavailable) || 'No published rate found.') + '</p>';
+      });
+    });
+    h += '<div class="bar"><button class="btn go" id="cmpBtn">Compare with other platforms</button></div>';
+    $('#app').innerHTML = h; window.scrollTo(0, 0);
+    $('#backBtn').onclick = function () { go(''); }; $('#cmpBtn').onclick = function () { S.sel = D.platforms.map(function (x) { return x.id; }); go('compare-' + S.sel.join('-')); };
+  }
+  function go(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { location.hash = h; } route(); }
+
+  /* ---------- home ---------- */
+  function home() {
+    $('#app').innerHTML = exampleBlock() + '<h2>Compare platforms</h2><div class="card" id="calc"></div>' + tcsBlock();
+    paintFrame(); paintTcs(); $('#tcsAmt').oninput = paintTcs; $('#tcsThr').oninput = paintTcs;
+    $('#useEx').onclick = function () { S.mode = 'year'; S.market = 'US'; S.year.inr = EX.inr; S.year.rate = EX.rate; S.year.rounds = EX.rounds; S.year.scrips = EX.scrips; S.year.price = EX.price; S.year.ter = EX.ter; S.year.mgmt = 0; S.year.fx = 0; S.trade.fx = 0; S.sort = { k: 'total', asc: true }; paintFrame(); $('#calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    var box = $('#exbox'), tip = $('#extip');
+    $$('rect.seg', box).forEach(function (r) {
+      r.onpointerenter = r.onpointermove = function (e) { var b = box.getBoundingClientRect(); tip.textContent = r.dataset.t; tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(e.clientX - b.left + 10, b.width - tip.offsetWidth)) + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 34) + 'px'; };
+      r.onpointerleave = function () { tip.style.display = 'none'; };
+    });
+  }
+
+  function route() {
+    var h = decodeURIComponent(location.hash.slice(1)), ids = D.platforms.map(function (p) { return p.id; });
+    if (h.indexOf('compare=') === 0 || h.indexOf('compare-') === 0) {
+      var list = h.slice(8).split(/[,-]/).filter(function (x) { return ids.indexOf(x) >= 0; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 6);
+      if (list.length) S.sel = list;
+      home(); var c = $('#calc'); if (c) c.scrollIntoView(); return;
+    }
+    if (ids.indexOf(h) >= 0) { platformPage(h); return; }
+    home();
+  }
+
+  function init(data) {
+    D = data; S.sel = D.platforms.map(function (p) { return p.id; });
+    $('#asof').innerHTML = '<span class="dot"></span>Fees checked on ' + dfmt(D.checked) + ' from each platform\'s own page. Every number below has a date and a link.';
+    route(); window.addEventListener('hashchange', route);
+  }
+  fetch('fees.json?' + Date.now()).then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); }).then(init).catch(function () { $('#app').innerHTML = '<p class="hint">Could not load the fee data. Please refresh the page.</p>'; });
+})();
+</script>
+</body>
+</html>
