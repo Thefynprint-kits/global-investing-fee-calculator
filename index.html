@@ -187,6 +187,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
             parts.taf = Math.min(reg.taf.max, t) * n;
           }
           break;
+        case 'taf_plain': if (sell) parts.taf = Math.min(reg.taf.max, qty * reg.taf.perShareSold) * n; break;
         case 'taf_zero': break;
         case 'cat': parts.cat = qty * reg.cat.perShare * n; break;
         case 'cat_pct': parts.cat = value * m.catPct * n; break;
@@ -365,13 +366,14 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     var reg = D.usRegulatory, items = '', src = m.source2 || p.page;
     items += li('<b>Platform fee:</b> ' + esc(m.brokerage.text), m.asOf, src);
     if (m.pennyBelow) items += li(esc(m.brokeragePenny.text), m.asOf, src);
-    if (m.gstOnBrokerage) items += li('<b>GST:</b> ' + (D.gst.rate * 100) + '% on the platform fee. ' + esc(D.gst.note), D.gst.asOf, D.gst.source);
+    if (m.gstOnBrokerage) items += li('<b>GST:</b> ' + (D.gst.rate * 100) + '% on the platform fee.' + (m.gstSource ? '' : ' ' + esc(D.gst.note)), m.gstSource ? m.asOf : D.gst.asOf, m.gstSource || D.gst.source);
     (m.extras || []).forEach(function (k) {
-      if (k === 'sec' || k === 'sec_min') items += li('<b>SEC fee:</b> ' + (reg.sec.ofSaleValue * 100).toFixed(5).replace(/0+$/, '') + '% of the sale value, sells only' + (k === 'sec_min' ? ', minimum $0.01' : ''), reg.sec.asOf, reg.sec.source);
+      if (k === 'sec' || k === 'sec_min') items += li('<b>SEC fee:</b> ' + (reg.sec.ofSaleValue * 100).toFixed(5).replace(/0+$/, '') + '% of the sale value, sells only' + (k === 'sec_min' ? ', minimum $0.01' : ''), m.regSource ? m.asOf : reg.sec.asOf, m.regSource || reg.sec.source);
       if (k === 'sec_plain') items += li('<b>SEC fee:</b> ' + (m.secPct * 100).toFixed(5).replace(/0+$/, '') + '% of the sale value, sells only', m.asOf, src);
       if (k === 'taf' || k === 'taf_min') items += li('<b>FINRA fee:</b> $' + reg.taf.perShareSold + ' per share sold, at most $' + reg.taf.max + (k === 'taf_min' ? ', at least $0.01' : '') + ', sells only. FINRA has waived it until ' + dfmt(reg.taf.holidayUntil) + ', so it counts as zero until then.', reg.taf.asOf, reg.taf.source);
+      if (k === 'taf_plain') items += li('<b>FINRA fee:</b> $' + reg.taf.perShareSold + ' per share sold, at most $' + reg.taf.max + ', sells only', m.asOf, src);
       if (k === 'taf_zero') items += li('<b>FINRA fee:</b> $0.00 on sells', m.asOf, src);
-      if (k === 'cat') items += li('<b>CAT fee:</b> $' + reg.cat.perShare + ' per share', reg.cat.asOf, reg.cat.source);
+      if (k === 'cat') items += li('<b>CAT fee:</b> $' + reg.cat.perShare + ' per share', m.regSource ? m.asOf : reg.cat.asOf, m.regSource || reg.cat.source);
       if (k === 'cat_pct') items += li('<b>CAT fee:</b> ' + (m.catPct * 100).toFixed(4).replace(/0+$/, '') + '% of trade value', m.asOf, src);
       if (k === 'clearing') items += li('<b>Clearing fee:</b> $' + reg.clearing.perShare + ' per share', reg.clearing.asOf, reg.clearing.source);
       if (k === 'passthrough') items += li('<b>Pass-through fees:</b> ' + reg.passthrough.ofCommission.join(' + ') + ' of the commission', reg.passthrough.asOf, reg.passthrough.source);
@@ -407,7 +409,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     var legend = SEG.map(function (s) { return '<span><i style="background:var(--' + s[1] + ')"></i>' + s[0] + '</span>'; }).join('');
     return '<div class="seg" id="exSeg" style="margin-bottom:10px"><button data-ex="inr" class="' + (pm ? '' : 'on') + '">Show in rupees</button><button data-ex="pct" class="' + (pm ? 'on' : '') + '">Show as % of amount</button></div><p style="margin:0 0 4px"><b>Buying one US ETF worth ' + inr(EX.inr) + '.</b> That is about $' + Math.round(invUsd).toLocaleString('en-IN') + ' at ₹' + EX.rate + ' per dollar, bought once with no forex markup. Each bar is the full cost of that one purchase on the platform\'s first plan' + (pm ? ', as a share of the ' + inr(EX.inr) + ' you put in' : '') + '.</p>' +
       '<div class="chartbox" id="exbox">' + svg + '<div class="tip" id="extip"></div></div><div class="legend">' + legend + '</div>' +
-      '<p class="hint">How this is calculated: the fees each platform publishes for one buy of this size, plus its currency conversion or deposit fee where it has one. Selling later costs extra and is not included. ' + (tcs.tax > 0 ? 'Tax collected at source on ' + inr(EX.inr) + ' is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax.' : 'There is no tax collected at source on ' + inr(EX.inr) + ', because the threshold is ' + inr(D.tcs.threshold) + ' a year.') + ' Platforms that leave fees unpublished (Dhan, Vested) look cheaper than they may be.</p>' +
+      '<p class="hint">How this is calculated: the fees each platform publishes for one buy of this size, plus its currency conversion or deposit fee where it has one. Selling later costs extra and is not included. ' + (tcs.tax > 0 ? 'Tax collected at source on ' + inr(EX.inr) + ' is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax.' : 'There is no tax collected at source on ' + inr(EX.inr) + ', because the threshold is ' + inr(D.tcs.threshold) + ' a year.') + ' Platforms marked † in the table below leave some fees unpublished, so their real cost can be a little higher.</p>' +
       '<div class="bar"><button class="btn go" id="useEx">Try this in the calculator</button></div>';
   }
   function bindExample() {
@@ -534,7 +536,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     });
     h += '<div class="bar"><button class="btn go" id="cmpBtn">Compare with other platforms</button></div>';
     $('#app').innerHTML = h; window.scrollTo(0, 0);
-    $('#backBtn').onclick = function () { go(''); }; $('#cmpBtn').onclick = function () { S.sel = D.platforms.map(function (x) { return x.id; }); go('compare-' + S.sel.join('-')); };
+    $('#backBtn').onclick = function () { go(''); }; $('#cmpBtn').onclick = function () { S.sel = defaultSel(); go('compare-' + S.sel.join('-')); };
   }
   function go(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { location.hash = h; } route(); }
 
@@ -556,8 +558,14 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     home();
   }
 
+  function defaultSel() {
+    var ids = D.platforms.map(function (p) { return p.id; }), pref = ['paasa', 'ibkr', 'indmoney', 'groww', 'dhan', 'tickertape'];
+    var out = pref.filter(function (x) { return ids.indexOf(x) >= 0; });
+    ids.forEach(function (x) { if (out.length < 6 && out.indexOf(x) < 0) out.push(x); });
+    return out.slice(0, 6);
+  }
   function init(data) {
-    D = data; S.sel = D.platforms.map(function (p) { return p.id; });
+    D = data; S.sel = defaultSel();
     $('#asof').innerHTML = '<span class="dot"></span>Fees checked on ' + dfmt(D.checked) + ' from each platform\'s own page. Every number below has a date and a link.';
     route(); window.addEventListener('hashchange', route);
   }

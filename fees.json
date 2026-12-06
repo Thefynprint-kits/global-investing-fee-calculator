@@ -152,6 +152,32 @@
       "funding": {"asOf": "2026-12-06", "text": "Deposits and withdrawals are free.", "source": {"label": "INDmoney US stocks pricing", "url": "https://www.indmoney.com/pricing?type=us-stocks"}}
     },
     {
+      "id": "groww",
+      "name": "Groww",
+      "short": "Groww",
+      "kind": "GIFT City route, US broker Alpaca",
+      "page": {"label": "Groww US stocks pricing", "url": "https://groww.in/pricing/us-stocks"},
+      "plans": [
+        {
+          "id": "standard",
+          "name": "Standard pricing",
+          "markets": {
+            "US": {
+              "asOf": "2026-12-06",
+              "brokerage": {"rule": "pct", "pct": 0.001, "min": 1.00, "text": "0.10% of trade value or $1 per order, whichever is higher, no maximum, plus GST."},
+              "gstOnBrokerage": true,
+              "gstSource": {"label": "Groww US stocks pricing (18% GST on brokerage)", "url": "https://groww.in/pricing/us-stocks"},
+              "regSource": {"label": "Groww US stocks pricing, US regulatory charges", "url": "https://groww.in/pricing/us-stocks"},
+              "extras": ["sec", "taf_plain", "cat"],
+              "notPublished": ["Groww's page does not list an IFSCA turnover fee, so none is added.", "Groww's page does not mention the FINRA fee waiver that IBKR and Zerodha state, so the FINRA fee is shown at the full published rate on sells."]
+            },
+            "UK": {"unavailable": "Groww does not offer UK-listed (UCITS) funds yet."}
+          }
+        }
+      ],
+      "funding": {"asOf": "2026-12-06", "text": "Groww charges nothing on deposits and withdrawals. Your bank charges its own conversion rate and remittance fee.", "source": {"label": "Groww US stocks pricing", "url": "https://groww.in/pricing/us-stocks"}}
+    },
+    {
       "id": "dhan",
       "name": "Dhan",
       "short": "Dhan",
