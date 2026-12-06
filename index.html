@@ -260,7 +260,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     year: { inr: 1200000, rate: 95, rounds: 12, scrips: 4, price: 100, ter: 0.15, mgmt: 0, gstMgmt: true, fx: 0 },
     fxEach: {}, exMode: 'inr', tcsAmt: 1200000, tcsThr: 1000000
   };
-  var EX = { inr: 1000000, rate: 95, rounds: 12, scrips: 4, price: 100, ter: 0.15 };
+  var EX = { inr: 100000, rate: 95, price: 100 };
 
   function planId(id) { var p = E.findPlatform(D, id); return S.plan[id] || p.plans[0].id; }
   function fxFor(id) { var v = S.fxEach[id]; return (v === undefined || v === '') ? S.trade.fx : num(v, 0); }
@@ -383,12 +383,12 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
   }
 
   /* ---------- worked example ---------- */
-  var SEG = [['Forex and deposit fees', 's1'], ['Platform fee', 's2'], ['GST on platform fee', 's3'], ['Government and exchange fees', 's4'], ['Fund expense ratio', 's5']];
+  var SEG = [['Forex and deposit fees', 's1'], ['Platform fee', 's2'], ['GST on platform fee', 's3'], ['Government and exchange fees', 's4']];
   function exampleBlock() {
     var invUsd = EX.inr / EX.rate, rows = [];
     D.platforms.forEach(function (p) {
-      var r = E.yearCost(D, { platformId: p.id, planId: p.plans[0].id, market: 'US', invUsd: invUsd, rounds: EX.rounds, scrips: EX.scrips, price: EX.price, tierIndex: 0, mgmtPct: 0, terPct: EX.ter, fxPct: 0, gstOnMgmt: false });
-      if (r.available) rows.push({ p: p, r: r, v: [r.lines.forex, r.lines.brokerage, r.lines.gst, r.lines.gov, r.lines.ter].map(function (x) { return S.exMode === 'pct' ? x / invUsd * 100 : x * EX.rate; }) });
+      var r = E.yearCost(D, { platformId: p.id, planId: p.plans[0].id, market: 'US', invUsd: invUsd, rounds: 1, scrips: 1, price: EX.price, tierIndex: 0, mgmtPct: 0, terPct: 0, fxPct: 0, gstOnMgmt: false });
+      if (r.available) rows.push({ p: p, r: r, v: [r.lines.forex, r.lines.brokerage, r.lines.gst, r.lines.gov].map(function (x) { return S.exMode === 'pct' ? x / invUsd * 100 : x * EX.rate; }) });
     });
     rows.sort(function (a, b) { return a.r.total - b.r.total; });
     var pm = S.exMode === 'pct', fm = function (x) { return pm ? pc(x) : inr(x); }, tv = function (x) { return pm ? x.r.total / invUsd * 100 : x.r.total * EX.rate; };
@@ -403,12 +403,12 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
       svg += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 21) + '" font-size="13" font-weight="700" style="fill:var(--ink)">' + fm(tot) + '</text>';
     });
     svg += '</svg>';
-    var tcs = E.tcs(EX.inr, D.tcs.threshold, D.tcs.rate), n = rows[0].r.trades;
+    var tcs = E.tcs(EX.inr, D.tcs.threshold, D.tcs.rate);
     var legend = SEG.map(function (s) { return '<span><i style="background:var(--' + s[1] + ')"></i>' + s[0] + '</span>'; }).join('');
-    return '<div class="seg" id="exSeg" style="margin-bottom:10px"><button data-ex="inr" class="' + (pm ? '' : 'on') + '">Show in rupees</button><button data-ex="pct" class="' + (pm ? 'on' : '') + '">Show as % of amount</button></div><p style="margin:0 0 4px"><b>' + inr(EX.inr) + ' into US ETFs over one year.</b> Four funds, bought once a month (' + n + ' buys of about ' + inr(EX.inr / n) + '), at ₹' + EX.rate + ' per dollar, fund expense ratio ' + EX.ter + '%, no adviser fee and no forex markup. Each bar is the cost of the year on that platform\'s first plan' + (pm ? ', as a share of the ' + inr(EX.inr) + ' invested' : '') + '.</p>' +
+    return '<div class="seg" id="exSeg" style="margin-bottom:10px"><button data-ex="inr" class="' + (pm ? '' : 'on') + '">Show in rupees</button><button data-ex="pct" class="' + (pm ? 'on' : '') + '">Show as % of amount</button></div><p style="margin:0 0 4px"><b>Buying one US ETF worth ' + inr(EX.inr) + '.</b> That is about $' + Math.round(invUsd).toLocaleString('en-IN') + ' at ₹' + EX.rate + ' per dollar, bought once with no forex markup. Each bar is the full cost of that one purchase on the platform\'s first plan' + (pm ? ', as a share of the ' + inr(EX.inr) + ' you put in' : '') + '.</p>' +
       '<div class="chartbox" id="exbox">' + svg + '<div class="tip" id="extip"></div></div><div class="legend">' + legend + '</div>' +
-      '<p class="hint">How this is calculated: the engine below is run for each platform with these numbers. Buys pay the platform\'s published fees, and the fund expense ratio is charged on the full amount. Tax collected at source is not in the bars. ' + (tcs.tax > 0 ? 'On ' + inr(EX.inr) + ' it is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax.' : 'On ' + inr(EX.inr) + ' there is none, because the threshold is ' + inr(D.tcs.threshold) + ' a year.') + ' Platforms that leave fees unpublished (Dhan, Vested) look cheaper than they may be.</p>' +
-      '<div class="bar"><button class="btn go" id="useEx">Try these numbers in the calculator</button></div>';
+      '<p class="hint">How this is calculated: the fees each platform publishes for one buy of this size, plus its currency conversion or deposit fee where it has one. Selling later costs extra and is not included. ' + (tcs.tax > 0 ? 'Tax collected at source on ' + inr(EX.inr) + ' is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax.' : 'There is no tax collected at source on ' + inr(EX.inr) + ', because the threshold is ' + inr(D.tcs.threshold) + ' a year.') + ' Platforms that leave fees unpublished (Dhan, Vested) look cheaper than they may be.</p>' +
+      '<div class="bar"><button class="btn go" id="useEx">Try this in the calculator</button></div>';
   }
   function bindExample() {
     $$('#exSeg button').forEach(function (b) { b.onclick = function () { S.exMode = b.dataset.ex; $('#exWrap').innerHTML = exampleBlock(); bindExample(); }; });
@@ -419,7 +419,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
       r.onpointerleave = function () { tip.style.display = 'none'; };
     });
   }
-  function useEx() { S.mode = 'year'; S.market = 'US'; S.year.inr = EX.inr; S.year.rate = EX.rate; S.year.rounds = EX.rounds; S.year.scrips = EX.scrips; S.year.price = EX.price; S.year.ter = EX.ter; S.year.mgmt = 0; S.year.fx = 0; S.trade.fx = 0; S.sort = { k: 'total', asc: true }; paintFrame(); $('#calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function useEx() { S.mode = 'trade'; S.market = 'US'; S.trade.side = 'buy'; S.trade.price = EX.price; S.trade.qty = Math.round(EX.inr / EX.rate / EX.price * 100) / 100; S.trade.n = 1; S.trade.fx = 0; S.sort = { k: 'total', asc: true }; paintFrame(); $('#calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   /* ---------- calculator frame ---------- */
   function chips() {
