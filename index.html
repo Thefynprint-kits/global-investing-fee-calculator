@@ -115,7 +115,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
 <details class="q"><summary>Why do some platforms show a dagger (†)?</summary><p>It means the platform does not publish every fee, such as GST, exchange fees or pass-through charges. We leave out what is not published instead of guessing, so the real total can be a little higher.</p></details>
 <details class="q"><summary>Why is the lowest cost not always the best platform?</summary><p>The calculator counts only fees. Things like account opening, withdrawals, support, the funds on offer, and how easily you can sell also matter, and they are not part of these totals.</p></details>
 <details class="q"><summary>What does Interactive Brokers volume tier mean?</summary><p>On its tiered plan, Interactive Brokers charges less per share as your monthly trading volume grows. Pick the tier that matches how much you trade in a month.</p></details>
-<details class="q"><summary>Why does the year view use an example rupee rate?</summary><p>The rupee rate changes every day, so the page uses ₹95 per dollar as an example. Change it to the rate your bank gives you. Fees printed in dollars convert at that rate.</p></details>
+<details class="q"><summary>Why is everything in dollars?</summary><p>US platforms charge their fees in dollars, so the page shows every fee and total in dollars. Your bank converts your rupees at its own rate. If it adds a markup over the market rate, type it into the forex markup box and it is added as a percentage.</p></details>
 <details class="q"><summary>Does this include selling later?</summary><p>The yearly view counts buying only. Use the one-trade view with Sell selected to see the cost of a sale, which adds the SEC and FINRA fees.</p></details>
 <details class="q"><summary>How often is the fee data updated?</summary><p>Fees are re-checked against each platform's own page once a month. Every fee on the page shows its date and links to where it came from.</p></details>
 </div>
@@ -258,10 +258,10 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
   var S = {
     mode: 'trade', market: 'US', sel: [], plan: {}, tier: 0, sort: { k: 'total', asc: true },
     trade: { side: 'buy', qty: 100, price: 100, n: 1, fx: 0 },
-    year: { inr: 1200000, rate: 95, rounds: 12, scrips: 4, price: 100, ter: 0.15, mgmt: 0, gstMgmt: true, fx: 0 },
-    fxEach: {}, exMode: 'inr', tcsAmt: 1200000, tcsThr: 1000000
+    year: { usd: 12000, rounds: 12, scrips: 4, price: 100, ter: 0.15, mgmt: 0, gstMgmt: true, fx: 0 },
+    fxEach: {}, exMode: 'usd', tcsAmt: 1200000, tcsThr: 1000000
   };
-  var EX = { inr: 100000, rate: 95, price: 100 };
+  var EX = { usd: 1000, price: 100 };
 
   function planId(id) { var p = E.findPlatform(D, id); return S.plan[id] || p.plans[0].id; }
   function fxFor(id) { var v = S.fxEach[id]; return (v === undefined || v === '') ? S.trade.fx : num(v, 0); }
@@ -290,7 +290,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     });
   }
   function yearRows() {
-    var y = S.year, invUsd = y.inr / y.rate;
+    var y = S.year, invUsd = y.usd;
     return S.sel.map(function (id) {
       var r = E.yearCost(D, { platformId: id, planId: planId(id), market: S.market, invUsd: invUsd, rounds: y.rounds, scrips: y.scrips, price: y.price, tierIndex: tierIdx(), mgmtPct: y.mgmt, terPct: y.ter, fxPct: fxFor(id), gstOnMgmt: y.gstMgmt });
       return { id: id, p: E.findPlatform(D, id), r: r };
@@ -335,21 +335,21 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
   }
 
   function yearTable() {
-    var y = S.year, rows = yearRows(), R = y.rate;
+    var y = S.year, rows = yearRows();
     var G = { name: 0, forex: function (x) { return x.r.lines.forex; }, brok: function (x) { return x.r.lines.brokerage; }, gst: function (x) { return x.r.lines.gst; }, gov: function (x) { return x.r.lines.gov; }, adv: function (x) { return x.r.lines.mgmt + x.r.lines.gstMgmt; }, ter: function (x) { return x.r.lines.ter; }, total: function (x) { return x.r.total; }, pct: function (x) { return x.r.pct; } };
     rows = sortRows(rows, G);
     var cols = [['name', 'Platform and plan'], ['forex', 'Forex and deposit fees'], ['brok', 'Platform fee (brokerage)'], ['gst', 'GST on platform fee'], ['gov', 'Government and exchange fees'], ['adv', 'Adviser fee (with GST)'], ['ter', 'Fund expense ratio'], ['total', 'Total for the year'], ['pct', '% of amount invested']];
-    var cell = function (usdv) { return usdv ? inr(usdv * R) : '<span class="na">–</span>'; };
+    var cell = function (usdv) { return usdv ? usd(usdv) : '<span class="na">–</span>'; };
     var html = '<div class="tw"><table id="tbl" style="min-width:760px">' + head(cols) + '<tbody>';
     rows.forEach(function (row) {
       if (!row.r.available) { html += unavailRow(row, cols.length); return; }
       var r = row.r, l = r.lines;
-      html += '<tr class="' + (row.best ? 'best' : '') + '">' + nameCell(row) + '<td>' + cell(l.forex) + '</td><td>' + cell(l.brokerage) + '</td><td>' + cell(l.gst) + '</td><td>' + cell(l.gov) + '</td><td>' + cell(l.mgmt + l.gstMgmt) + '</td><td>' + cell(l.ter) + '</td><td class="tot">' + inr(r.total * R) + incompleteMark(r) + '</td><td>' + pc(r.pct) + '</td></tr>';
+      html += '<tr class="' + (row.best ? 'best' : '') + '">' + nameCell(row) + '<td>' + cell(l.forex) + '</td><td>' + cell(l.brokerage) + '</td><td>' + cell(l.gst) + '</td><td>' + cell(l.gov) + '</td><td>' + cell(l.mgmt + l.gstMgmt) + '</td><td>' + cell(l.ter) + '</td><td class="tot">' + usd(r.total) + incompleteMark(r) + '</td><td>' + pc(r.pct) + '</td></tr>';
     });
     html += '</tbody></table></div>';
     var first = rows.filter(function (x) { return x.r.available; })[0];
-    var tr = first ? first.r.trades : 0, tv = first ? first.r.tradeValue * R : 0;
-    html += '<p class="hint">How this is calculated: ' + inr(y.inr) + ' becomes $' + (y.inr / R).toFixed(0) + ' at ₹' + R + ' per dollar and is split across ' + tr + ' buys of about ' + inr(tv) + ' each. Every buy pays that platform\'s fees, each deposit pays any published conversion or deposit fee, and the fund expense ratio and adviser fee are charged on the full amount. Selling later costs extra and is not included. † means some fees are unpublished, listed below.</p>';
+    var tr = first ? first.r.trades : 0, tv = first ? first.r.tradeValue : 0;
+    html += '<p class="hint">How this is calculated: $' + y.usd.toLocaleString('en-US') + ' is split across ' + tr + ' buys of about ' + usd(tv) + ' each. Every buy pays that platform\'s fees, each deposit pays any published conversion or deposit fee, and the fund expense ratio and adviser fee are charged on the full amount. Selling later costs extra and is not included. † means some fees are unpublished, listed below.</p>';
     return html;
   }
 
@@ -387,29 +387,28 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
   /* ---------- worked example ---------- */
   var SEG = [['Forex and deposit fees', 's1'], ['Platform fee', 's2'], ['GST on platform fee', 's3'], ['Government and exchange fees', 's4']];
   function exampleBlock() {
-    var invUsd = EX.inr / EX.rate, rows = [];
+    var invUsd = EX.usd, rows = [];
     D.platforms.forEach(function (p) {
       var r = E.yearCost(D, { platformId: p.id, planId: p.plans[0].id, market: 'US', invUsd: invUsd, rounds: 1, scrips: 1, price: EX.price, tierIndex: 0, mgmtPct: 0, terPct: 0, fxPct: 0, gstOnMgmt: false });
-      if (r.available) rows.push({ p: p, r: r, v: [r.lines.forex, r.lines.brokerage, r.lines.gst, r.lines.gov].map(function (x) { return S.exMode === 'pct' ? x / invUsd * 100 : x * EX.rate; }) });
+      if (r.available) rows.push({ p: p, r: r, v: [r.lines.forex, r.lines.brokerage, r.lines.gst, r.lines.gov].map(function (x) { return S.exMode === 'pct' ? x / invUsd * 100 : x; }) });
     });
     rows.sort(function (a, b) { return a.r.total - b.r.total; });
-    var pm = S.exMode === 'pct', fm = function (x) { return pm ? pc(x) : inr(x); }, tv = function (x) { return pm ? x.r.total / invUsd * 100 : x.r.total * EX.rate; };
+    var pm = S.exMode === 'pct', fm = function (x) { return pm ? pc(x) : usd(x); }, tv = function (x) { return pm ? x.r.total / invUsd * 100 : x.r.total; };
     var max = Math.max.apply(null, rows.map(tv)), W = 480, lx = 84, rh = 36, H = rows.length * rh + 8, bw = W - lx - 92, svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Where the money goes, by platform">';
     rows.forEach(function (row, i) {
       var y = 4 + i * rh, x = lx, tot = tv(row);
       svg += '<text x="' + (lx - 8) + '" y="' + (y + 21) + '" text-anchor="end" font-size="13" style="fill:var(--ink)">' + esc(row.p.short) + '</text>';
       row.v.forEach(function (val, j) {
         var w = max > 0 ? val / max * bw : 0; if (w <= 0) return;
-        svg += '<rect class="seg" x="' + x.toFixed(1) + '" y="' + (y + 6) + '" width="' + Math.max(w, 0.8).toFixed(1) + '" height="22" style="fill:var(--' + SEG[j][1] + ')" data-t="' + esc(row.p.name + ' · ' + SEG[j][0] + ' ' + fm(val) + ' (' + (pm ? inr(val / 100 * EX.inr) : pc(val / EX.inr * 100)) + ')') + '"></rect>'; x += w;
+        svg += '<rect class="seg" x="' + x.toFixed(1) + '" y="' + (y + 6) + '" width="' + Math.max(w, 0.8).toFixed(1) + '" height="22" style="fill:var(--' + SEG[j][1] + ')" data-t="' + esc(row.p.name + ' · ' + SEG[j][0] + ' ' + fm(val) + ' (' + (pm ? usd(val / 100 * invUsd) : pc(val / invUsd * 100)) + ')') + '"></rect>'; x += w;
       });
       svg += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 21) + '" font-size="13" font-weight="700" style="fill:var(--ink)">' + fm(tot) + '</text>';
     });
     svg += '</svg>';
-    var tcs = E.tcs(EX.inr, D.tcs.threshold, D.tcs.rate);
     var legend = SEG.map(function (s) { return '<span><i style="background:var(--' + s[1] + ')"></i>' + s[0] + '</span>'; }).join('');
-    return '<div class="seg" id="exSeg" style="margin-bottom:10px"><button data-ex="inr" class="' + (pm ? '' : 'on') + '">Show in rupees</button><button data-ex="pct" class="' + (pm ? 'on' : '') + '">Show as % of amount</button></div><p style="margin:0 0 4px"><b>Buying one US ETF worth ' + inr(EX.inr) + '.</b> That is about $' + Math.round(invUsd).toLocaleString('en-IN') + ' at ₹' + EX.rate + ' per dollar, bought once with no forex markup. Each bar is the full cost of that one purchase on the platform\'s first plan' + (pm ? ', as a share of the ' + inr(EX.inr) + ' you put in' : '') + '.</p>' +
+    return '<div class="seg" id="exSeg" style="margin-bottom:10px"><button data-ex="usd" class="' + (pm ? '' : 'on') + '">Show in dollars</button><button data-ex="pct" class="' + (pm ? 'on' : '') + '">Show as % of amount</button></div><p style="margin:0 0 4px"><b>Buying one US ETF worth ' + ('$' + EX.usd.toLocaleString('en-US')) + '.</b> One purchase, no forex markup. Each bar is the full cost of that purchase on the platform\'s first plan' + (pm ? ', as a share of the ' + ('$' + EX.usd.toLocaleString('en-US')) + ' you put in' : '') + '.</p>' +
       '<div class="chartbox" id="exbox">' + svg + '<div class="tip" id="extip"></div></div><div class="legend">' + legend + '</div>' +
-      '<p class="hint">How this is calculated: the fees each platform publishes for one buy of this size, plus its currency conversion or deposit fee where it has one. Selling later costs extra and is not included. ' + (tcs.tax > 0 ? 'Tax collected at source on ' + inr(EX.inr) + ' is ' + inr(tcs.tax) + ' for every platform, and you can claim it against your income tax.' : 'There is no tax collected at source on ' + inr(EX.inr) + ', because the threshold is ' + inr(D.tcs.threshold) + ' a year.') + ' Platforms marked † in the table below leave some fees unpublished, so their real cost can be a little higher.</p>' +
+      '<p class="hint">How this is calculated: the fees each platform publishes for one buy of this size, plus its currency conversion or deposit fee where it has one. Selling later costs extra and is not included. Platforms marked † in the table below leave some fees unpublished, so their real cost can be a little higher.</p>' +
       '<div class="bar"><button class="btn go" id="useEx">Try this in the calculator</button></div>';
   }
   function bindExample() {
@@ -421,7 +420,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
       r.onpointerleave = function () { tip.style.display = 'none'; };
     });
   }
-  function useEx() { S.mode = 'trade'; S.market = 'US'; S.trade.side = 'buy'; S.trade.price = EX.price; S.trade.qty = Math.round(EX.inr / EX.rate / EX.price * 100) / 100; S.trade.n = 1; S.trade.fx = 0; S.sort = { k: 'total', asc: true }; paintFrame(); $('#calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function useEx() { S.mode = 'trade'; S.market = 'US'; S.trade.side = 'buy'; S.trade.price = EX.price; S.trade.qty = EX.usd / EX.price; S.trade.n = 1; S.trade.fx = 0; S.sort = { k: 'total', asc: true }; paintFrame(); $('#calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   /* ---------- calculator frame ---------- */
   function chips() {
@@ -442,7 +441,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
       g += field('fx', 'Forex markup you pay (%)', S.trade.fx, 'min="0" step="0.05"');
     } else {
       var y = S.year;
-      g += field('yinr', 'Amount to invest in a year (₹)', y.inr, 'min="0" step="10000"') + field('yrate', 'Rupees per dollar (example, change it)', y.rate, 'min="1" step="0.01"') + field('yrounds', 'Buying rounds in the year', y.rounds, 'min="1" step="1"') + field('yscrips', 'Number of funds or shares', y.scrips, 'min="1" step="1"') + field('yprice', 'Price of one share or unit ($)', y.price, 'min="0.01" step="0.01"');
+      g += field('yusd', 'Amount to invest in a year ($)', y.usd, 'min="0" step="100"') + field('yrounds', 'Buying rounds in the year', y.rounds, 'min="1" step="1"') + field('yscrips', 'Number of funds or shares', y.scrips, 'min="1" step="1"') + field('yprice', 'Price of one share or unit ($)', y.price, 'min="0.01" step="0.01"');
       g += field('yter', 'Fund expense ratio (%)', y.ter, 'min="0" step="0.01"') + field('ymgmt', 'Adviser fee, if you pay one (%)', y.mgmt, 'min="0" step="0.05"') + field('yfx', 'Forex markup you pay (%)', y.fx, 'min="0" step="0.05"');
       g += '<label class="f chk"><input id="ygst" type="checkbox"' + (y.gstMgmt ? ' checked' : '') + '> Add 18% GST on the adviser fee</label>';
     }
@@ -500,8 +499,7 @@ td.nm{white-space:normal;min-width:120px;max-width:150px}
     bind('price', function (e) { S.trade.price = Math.max(0.0001, num(e.value, 0.0001)); });
     bind('n', function (e) { S.trade.n = Math.max(1, Math.floor(num(e.value, 1))); });
     bind('fx', function (e) { S.trade.fx = Math.max(0, num(e.value, 0)); });
-    bind('yinr', function (e) { S.year.inr = Math.max(0, num(e.value, 0)); });
-    bind('yrate', function (e) { S.year.rate = Math.max(1, num(e.value, 95)); });
+    bind('yusd', function (e) { S.year.usd = Math.max(0, num(e.value, 0)); });
     bind('yrounds', function (e) { S.year.rounds = Math.max(1, Math.floor(num(e.value, 1))); });
     bind('yscrips', function (e) { S.year.scrips = Math.max(1, Math.floor(num(e.value, 1))); });
     bind('yprice', function (e) { S.year.price = Math.max(0.01, num(e.value, 0.01)); });
